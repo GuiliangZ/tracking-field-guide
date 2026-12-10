@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部署侧目标跟踪｜12 月 8–9 日实测结果</title>
+<style>
+
+:root{--bg:#f6f5f0;--card:#fffefa;--ink:#233128;--muted:#667066;--line:#dce0d6;--accent:#385f49;
+--ok:#1f8a5b;--okbg:#e5f1e9;--warn:#9a6a22;--warnbg:#f8eeda;--bad:#b5432c;--badbg:#f9e7e1;--new:#3f6383;--newbg:#e4ecf4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:66px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.78 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 44px}
+a{color:var(--accent);text-underline-offset:3px}
+p{margin:.5em 0 .9em}
+b,strong{font-weight:650}
+nav.top{position:sticky;top:0;z-index:20;background:rgba(246,245,240,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:22px;align-items:center;overflow-x:auto;white-space:nowrap;height:52px;font-size:14.5px;scrollbar-width:none}
+nav.top .wrap::-webkit-scrollbar{display:none}
+nav.top a{text-decoration:none;color:var(--muted)}
+nav.top a:hover{color:var(--ink)}
+nav.top .title{font-weight:700;color:var(--ink);margin-right:6px}
+header.hero{padding:54px 0 40px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:56px;align-items:center}
+.eyebrow{font-size:13.5px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+h1{font-size:clamp(31px,4.3vw,50px);line-height:1.22;margin:12px 0 20px;letter-spacing:-.01em}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.3;margin:8px 0 12px;letter-spacing:-.005em}
+h3{font-size:21px;line-height:1.4;margin:0}
+h4{font-size:15px;margin:0 0 6px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+.lede{font-size:18px;line-height:1.75;max-width:44em}
+section{padding:56px 0 24px;border-top:1px solid var(--line)}
+section>.wrap>p,section>.wrap>ul{max-width:46em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:20px;font-size:14px;color:var(--muted);align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;line-height:1;padding:5px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.chip.shot{background:var(--okbg);color:#17663f}.chip.todo{background:var(--warnbg);color:#7c5415}.chip.feat{background:var(--newbg);color:#2f4f6e}
+.chip.p1{background:var(--accent);color:#fff}.chip.p2{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}.chip.p3{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1.5px #b9c0b6}
+figure{margin:0}
+video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#1b2422;border-radius:10px}
+.hero figure figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 34px}
+.three>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px 14px}
+.three .n{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.05em}
+.three h3{font-size:19px;margin:4px 0 6px}
+.three p{font-size:15px;line-height:1.65;margin:0;color:#3b4a40}
+.three a{font-size:14px;display:inline-block;margin-top:8px}
+.tablewrap{overflow-x:auto;margin:14px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+tr:last-child>td{border-bottom:0}
+th{font-size:13px;color:var(--muted);font-weight:700;background:#f1f2ec;white-space:nowrap}
+td.code{font-weight:700;color:var(--accent);white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.grp td{background:#f1f2ec;font-weight:700;font-size:13.5px;color:var(--ink);padding:8px 14px}
+td a{text-decoration:none;font-weight:650;color:var(--ink)}
+td a:hover{text-decoration:underline}
+.exp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px 22px;margin:26px 0}
+.exp>header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:4px}
+.exp .code{font-weight:800;color:#fff;background:var(--ink);border-radius:6px;padding:1px 9px;font-size:14.5px;line-height:1.7}
+.exp .chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.q{font-size:18px;line-height:1.65;margin:8px 0 4px;max-width:42em}
+.q b{background:linear-gradient(transparent 62%,#f3dfae 62%)}
+.exp p{max-width:46em}
+.board{display:grid;gap:14px;margin:18px 0 6px}
+.board.c3{grid-template-columns:repeat(3,1fr)}.board.c4{grid-template-columns:repeat(4,1fr)}
+.pn{border-radius:12px;background:#fff;border:1.5px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.pn svg{display:block;width:100%;height:auto}
+.pn figcaption{padding:9px 12px 11px;font-size:14px;line-height:1.55;color:#3b4a40}
+.pn figcaption b{display:block;font-size:15px;color:var(--ink);margin-bottom:1px}
+.pn.ok{border-color:#8fc4a6;background:#f5faf6}.pn.bad{border-color:#e0a797;background:#fdf6f3}.pn.wait{border-color:#dcc08a;background:#fdf9ef}
+.pn.ok figcaption b{color:#17663f}.pn.bad figcaption b{color:var(--bad)}.pn.wait figcaption b{color:#7c5415}
+.rowlab{font-size:14px;font-weight:700;margin:18px 0 -8px;display:flex;align-items:center;gap:8px}
+.st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:5px;padding:1px 8px;line-height:1.6;color:#fff;background:#7c857d}
+.st.on{background:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;margin-top:18px}
+.blk{border-radius:10px;padding:14px 16px 12px;background:#f3f4ee;font-size:15px;line-height:1.65}
+.blk h4{margin-bottom:8px}
+.blk dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:baseline}
+.blk dt{margin:0;white-space:nowrap}.blk dd{margin:0}
+.say{background:#eef3ee}
+.say ul{list-style:none;margin:0;padding:0}
+.say li{padding:7px 0;border-top:1px dashed #c9d2c4}
+.say li:first-child{border-top:0;padding-top:0}
+.say .if{color:var(--muted)}
+.say .then{display:block;font-weight:600}
+.why{margin:16px 0 0;font-size:15px;line-height:1.7;color:#3b4a40;padding-left:14px;border-left:3px solid #d8c48f;max-width:48em}
+.why b{color:#7c5415}
+.how{margin:10px 0 0;padding-left:1.3em;max-width:46em}
+.how li{margin:3px 0}
+.cases{display:grid;gap:18px;margin:20px 0 10px}
+.case{display:grid;grid-template-columns:minmax(0,1fr) 190px 190px;gap:18px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.case h3{margin-bottom:6px}
+.case p{font-size:15.5px;margin:.3em 0}
+.cases.tri{grid-template-columns:repeat(3,1fr)}.cases.tri .case{display:block;padding:20px 20px 18px}.cases.tri .case p{min-height:3.4em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.vid figcaption{font-size:14px;margin-top:7px;line-height:1.5;display:flex;gap:7px;align-items:baseline}
+.res-bad{color:var(--bad);font-weight:650}.res-ok{color:#17663f;font-weight:650}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.fig svg{display:block;width:100%;height:auto}
+.fig>figcaption{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.facts ul{margin:0;padding-left:1.2em}.facts li{margin:4px 0}
+.ladder{list-style:none;margin:20px 0 10px;padding:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:40px minmax(0,1.25fr) minmax(0,1.6fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-left:calc(var(--i)*2.6%)}
+.ladder .lv{font-weight:800;color:var(--accent)}
+.ladder a{font-weight:700;color:var(--ink);text-decoration:none}
+.ladder a:hover{text-decoration:underline}
+.ladder .by{font-size:14.5px;color:#3b4a40}
+.grid6 td{text-align:center;font-size:15px}.grid6 td:first-child{text-align:left;font-weight:650}
+.fill{color:#9aa39a}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.plan>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.plan h3{font-size:18px;margin:8px 0 4px}
+.plan ul{margin:8px 0 0;padding-left:1.15em;font-size:15px;line-height:1.65}
+.plan li{margin:4px 0}
+.plan .sum{font-size:14px;color:var(--muted);margin:0}
+.note{font-size:14.5px;color:var(--muted);max-width:48em}
+.sentences{display:grid;gap:10px;margin:14px 0}
+.sentences div{border-radius:10px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);font-size:15.5px;line-height:1.7}
+.sentences div.mid{border-left-color:var(--warn)}.sentences div.low{border-left-color:var(--bad)}
+.sentences b{display:block;font-size:13.5px;color:var(--muted);letter-spacing:.03em}
+footer{padding:30px 0 60px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:40px;line-height:1.7}
+@media(max-width:900px){
+ .cases.tri{grid-template-columns:1fr}.cases.tri .case p{min-height:0}.cases.tri .pair{max-width:420px}
+ .board.c4{grid-template-columns:repeat(2,1fr)}
+ .three,.plan{grid-template-columns:1fr}
+ .ladder li{grid-template-columns:34px 1fr;margin-left:0}
+ .ladder .by{grid-column:2}.ladder .chips{grid-column:2}
+}
+@media(max-width:700px){
+ body{font-size:16px}.wrap{padding:0 18px}
+ header.hero{grid-template-columns:1fr;gap:26px;padding:34px 0 28px}
+ .hero figure{max-width:230px}
+ .board.c3{grid-template-columns:repeat(2,1fr)}
+ .board{gap:10px}
+ .pn figcaption{padding:8px 9px 9px;font-size:13px}.pn figcaption b{font-size:14px}
+ .two,.facts{grid-template-columns:1fr}
+ .case{grid-template-columns:1fr 1fr;padding:16px}
+ .case>div:first-child{grid-column:1/-1}
+ .exp{padding:18px 16px 16px;margin:18px 0}
+ .exp .chips{margin-left:0;width:100%}
+ section{padding:40px 0 14px}
+ th,td{padding:9px 10px}
+ .tablewrap table{min-width:640px}
+ .fig{overflow-x:auto;padding:12px}.fig svg{min-width:660px}
+}
+@media print{nav.top{display:none}body{font-size:10.5pt;background:#fff}.exp,.case,.fig{break-inside:avoid}section{padding:18pt 0 6pt}video{max-height:60mm;width:auto}}
+
+.sub{font-size:23px;margin:46px 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sub small{font-size:13px;font-weight:700;letter-spacing:.05em;color:var(--accent)}
+.sub+p{max-width:46em}
+.two-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 34px}
+.two-cards>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px 16px}
+.two-cards .n{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.05em}
+.two-cards h3{font-size:21px;margin:4px 0 8px}
+.two-cards p{font-size:15.5px;line-height:1.7;margin:0;color:#3b4a40}
+.two-cards a{font-size:14px;display:inline-block;margin-top:10px}
+.chip.e-ok{background:var(--okbg);color:#17663f}.chip.e-may{background:var(--warnbg);color:#7c5415}
+.chip.e-no{background:var(--badbg);color:#93341f}
+.capmap td{font-size:15px}.capmap td:first-child{font-weight:700;white-space:nowrap}
+.capmap .chip{margin:2px 4px 2px 0}
+.line{margin:22px 0 6px;padding:16px 20px;border-radius:12px;background:#eef3ee;border:1px solid #cfdccf;font-size:16.5px;line-height:1.75;max-width:none!important}
+.line p{margin:0 0 8px;max-width:none}.line p:last-child{margin:0}
+.habit{margin-top:16px;background:var(--warnbg)}
+.habit p{margin:0 0 8px;max-width:none}.habit p:last-child{margin:0}
+.small-exp p{margin:.4em 0}
+.cases.quad{grid-template-columns:1fr 1fr}.cases.quad .case{grid-template-columns:minmax(0,1fr) 132px 132px;gap:14px;padding:18px 20px}
+.cases.quad .vid figcaption{font-size:13px;flex-direction:column;gap:3px;align-items:flex-start}
+@media(max-width:900px){.two-cards{grid-template-columns:1fr}.cases.quad{grid-template-columns:1fr}}
+
+/* —— 本页新增 —— */
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start;margin-top:14px}
+.xrow.novid{grid-template-columns:1fr}
+.stage{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px 10px}
+.stage svg{display:block;width:100%;height:auto}
+.cap{font-size:15px;line-height:1.6;min-height:3.2em;margin:6px 2px 6px;color:var(--ink)}
+.cap .k{display:inline-block;min-width:1.6em;font-weight:700;color:var(--accent)}
+.bar{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.ctl button{white-space:nowrap;font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;color:var(--ink);cursor:pointer}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vids .vid figcaption{font-size:13px;flex-direction:column;gap:2px;align-items:flex-start}
+.vids .none{aspect-ratio:9/16;border:1.5px dashed #c9d2c4;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);padding:8px;background:#f3f4ee}
+.shots{margin-top:16px;padding:14px 16px 16px;border:1px solid #dfe5db;border-radius:12px;background:#fbfcf8}
+.shots-h{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trk{margin:12px 0 4px}
+.bar2{position:relative;height:14px;border-radius:7px;margin-bottom:18px}
+.bar2 i{position:absolute;top:16px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#24402f;border-radius:9px;min-width:16px;height:16px;line-height:16px;text-align:center}
+.bar2 i::before{content:"";position:absolute;left:50%;top:-5px;width:1.5px;height:5px;background:#24402f}
+.trk-l{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.trk-l .lg{display:flex;gap:12px;flex-wrap:wrap}.trk-l em{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.tiles figure{margin:0}.tiles img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:8px;display:block;background:#dde3da}
+.tiles figcaption{font-size:12.5px;line-height:1.45;margin-top:5px;color:#33463a}
+.tiles figcaption b{display:inline-block;background:#24402f;color:#fff;border-radius:9px;min-width:16px;text-align:center;font-size:11px;margin-right:3px}
+.sum{margin-top:12px;font-size:15px;line-height:1.7}.sum p{margin:6px 0;max-width:none!important}
+.sum .fin{padding:8px 12px;border-radius:8px}.sum .fin.ok{background:#eaf5ec}.sum .fin.bad{background:var(--badbg)}
+.xrow.vidonly{grid-template-columns:250px}
+.one{margin:10px 0 4px;padding:10px 14px;border-left:4px solid var(--ink,#233128);background:#f4f6f1;border-radius:0 8px 8px 0;font-size:16.5px;line-height:1.6;max-width:none!important}.one b{margin-right:6px}
+.one.ok{border-color:#1f8a5b}.one.bad{border-color:#b5432c}.one.q{border-color:#c08a2c}
+#verdict .qa{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}@media(max-width:760px){#verdict .qa{grid-template-columns:1fr}}
+#verdict .qbox{border:1px solid #d5dccf;border-radius:14px;padding:16px 18px;background:#fff}
+#verdict .qbox h3{margin:0 0 6px;font-size:15px;color:var(--muted)}#verdict .ans{font-size:20px;font-weight:700;line-height:1.45;margin:0 0 10px}
+#verdict .qbox ul{margin:0;padding-left:20px;line-height:1.75;font-size:15.5px}#verdict .bottom{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--warnbg);font-size:16px;line-height:1.7}
+details.old{margin-top:12px;border:1px dashed #cfd6cb;border-radius:12px;padding:8px 14px;background:#f7f8f4}
+details.old summary{cursor:pointer;font-size:14px;color:var(--muted)}
+details.old .oldline{font-size:14px;margin:8px 0 0}
+.say1{margin:14px 0 0;padding:11px 16px;border-radius:10px;background:#eef3ee;font-size:16px;line-height:1.7;max-width:none!important}
+.say1 b{color:#17663f}
+.say1.mid{background:var(--warnbg)}.say1.mid b{color:#7c5415}
+.say1.low{background:var(--badbg)}.say1.low b{color:#93341f}
+.score{width:100%;border-collapse:collapse}
+.score td,.score th{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.score th{text-align:center}.score th:first-child{text-align:left}
+.score td.m{text-align:center;width:92px}
+.score td.n{font-size:14px;color:var(--muted)}
+.mk{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-size:16px;opacity:0;transform:scale(.4)}
+.mk.ok{background:var(--okbg);color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.mk.bad{background:var(--badbg);color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+.mk.q{background:#f3f4ee;color:var(--muted);box-shadow:inset 0 0 0 2px #b9c0b6}
+.mk.dash{color:#b9c0b6;font-weight:600}
+.play .mk{animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d)}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+.save{opacity:0;color:var(--ok);font-weight:700;font-size:13px;white-space:nowrap}
+.play .save{animation:fadein .4s forwards;animation-delay:var(--d)}
+@keyframes fadein{to{opacity:1}}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.kpi .v{font-size:30px;font-weight:800;line-height:1.2}
+.kpi .v.ok{color:var(--ok)}.kpi .v.bad{color:var(--bad)}.kpi .v.warn{color:var(--warn)}
+.kpi .l{font-size:14px;color:#3b4a40;line-height:1.55;margin-top:2px}
+.todo-list{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;max-width:52em}
+.todo-list li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 40px;position:relative;font-size:15.5px;line-height:1.6}
+.todo-list li:before{content:"";position:absolute;left:14px;top:14px;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.6px #9aa39a}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.xrow{grid-template-columns:1fr}.vids{max-width:300px}.kpi{grid-template-columns:1fr}.vids .none{aspect-ratio:auto;padding:12px 8px}}
+</style></head><body>
+<nav class="top"><div class="wrap"><span class="title">部署侧目标跟踪 · 实测</span>
+<a href="#verdict">结论</a><a href="#score">一眼看完</a><a href="#q1">一、有利无害</a><a href="#a1">算力账</a><a href="#q2">二、能力上限</a><a href="#next">还缺什么</a><a href="https://share.chaoxu.ai/tracking-field-guide/">底稿 ↗</a></div></nav>
+<div class="wrap">
+<header class="hero" style="grid-template-columns:1fr">
+<div>
+<div class="eyebrow">部署侧目标跟踪 · 6 号机实测（12 月 8–9 日）</div>
+<h1>开了跟踪，<br>5 次救回，没见到新失败</h1>
+<p class="lede">按底稿的 10 个实验各拍了 1 对（同一个摆法，关一把、开一把）：第一问 4 对（A2、A4、A5、A7），第二问 6 对（B1、B3–B7）。A2 是 12 月 8 日拍的；A4、A5、A7 和 B 组是 12 月 9 日用修过跟丢的新版拍的（A4、A5、A7 是重拍）。5 对是关的抓错、开的抓对（第一问 1 次、第二问 4 次）；没有一对是关的抓对、开的抓错。开那把的框逐眼看过，第一问的实验里框没画错过。代价是跟踪跑着的时候，主策略每一步慢了约 2 成。每个实验只拍了 1 对，底稿要 3 对起，所以还不能说「次次如此」。</p>
+<div class="legend"><span class="chip shot">实拍</span>有手机录像或相机画面 <span class="chip todo">待补</span>录像还没传 · 动画是按手册摆法和机器人记录画的示意；每张卡下面的「实拍」缩略图才是开那把真实的胸前相机画面</div>
+</div>
+</header>
+<div class="kpi">
+<div><div class="v ok">0 次</div><div class="l">「只有关抓对」（开带来的新失败）：10 对里一次都没有</div></div>
+<div><div class="v ok">5 次</div><div class="l">关抓错、开抓对：A2、B1、B3、B5、B6（第一问 1 次，第二问 4 次）</div></div>
+<div><div class="v warn">50 → 63 ms</div><div class="l">跟踪跑着时主策略每一步的耗时，原因是抢显卡</div></div>
+</div>
+</div>
+
+<section id="verdict"><div class="wrap">
+<div class="eyebrow">结论</div>
+<h2>底稿的两个问题，现在能这样回答</h2>
+<div class="qa">
+<div class="qbox"><h3>第一问　开了是不是有利无害？</h3>
+<p class="ans">抓取结果上：有利，没见到害处。<br>但主策略被拖慢约 2 成，先解决再默认开。</p>
+<ul>
+<li><b>有利：</b>5 对是关抓错、开抓对（第一问 A2，第二问 B1、B3、B5、B6）。</li>
+<li><b>无害：</b>「只有关抓对」这一栏是 0。A2、A4、A5、A7 开那把的框逐眼看过，没画错过：手盖住时不给框，拿开就在原位认回（A4）；贴着同款 49 眼没漂（A5）；原件拿走后不乱给框（A7）。</li>
+<li><b>出故障：</b>跟踪服务变慢或停掉，最坏等于没开（A8）。</li>
+<li><b>没站住的：</b>主策略每步从 50 ms 慢到约 63 ms，是抢显卡（A1）。按底稿，要先降频率或错开两个模型，重测再定默认。</li>
+</ul></div>
+<div class="qbox"><h3>第二问　当前的能力上限在哪里？</h3>
+<p class="ans">目标看得见时怎么动都跟得住；<br>一模一样的调包、被手攥走再放下，还过不去。</p>
+<ul>
+<li><b>跟得住：</b>被手挪走（B1），和同款交换位置（B5），旁边放一颗更近的同款（B6）。</li>
+<li><b>新版刚修好：</b>盖着挪走再露出，能在新位置认回（B3，12-08 旧版过不去）。</li>
+<li><b>过不去：</b>盖着调包成一模一样的替身，框认到替身上（B4）；被手攥走再放下，认不回来，但也没框错（B7）。</li>
+</ul></div>
+</div>
+<div class="bottom"><b>对照底稿结论页的三句话：</b>红的两栏（只有关抓对、开的框出过错）在第一问都是 0；但「算力账有问题」这一句成立。所以现在该说第三句：先把跟踪频率降下来或和主策略错开，重拍遮挡和同款的场景，再定能不能默认开。另外每个实验都只有 1 对。</div>
+</div></section>
+
+<section id="score"><div class="wrap">
+<div class="eyebrow">一眼看完</div>
+<h2>10 个实验，关和开谁抓对</h2>
+<p>结果是现场在监控页上给每一把打的标签。箭头表示「关错、开对」。</p>
+<div class="tablewrap"><table class="score" id="scoretab"><thead><tr><th>实验</th><th>关</th><th>开</th><th></th><th style="text-align:left">一句话</th></tr></thead><tbody>
+<tr class="grp"><td colspan="5">第一问　开了是不是有利无害</td></tr>
+<tr><td><a href="#a2">A2 目标不动，旁边有两个别的东西</a></td><td class="m"><span class="mk bad" style="--d:.2s">✗</span></td><td class="m"><span class="mk ok" style="--d:.45s">✓</span></td><td><span class="save" style="--d:.7s">← 救回</span></td><td class="n">关被旁边的东西带走</td></tr>
+<tr><td><a href="#a4">A4 手盖住目标约 2 秒（重拍）</a></td><td class="m"><span class="mk ok" style="--d:1.4s">✓</span></td><td class="m"><span class="mk ok" style="--d:1.65s">✓</span></td><td></td><td class="n">盖着不给框，拿开就在原位认回</td></tr>
+<tr><td><a href="#a5">A5 紧挨同款（重拍，不停）</a></td><td class="m"><span class="mk bad" style="--d:2.0s">✗</span></td><td class="m"><span class="mk bad" style="--d:2.25s">✗</span></td><td></td><td class="n">框 49 眼没漂，错在主策略夹不准</td></tr>
+<tr><td><a href="#a7">A7 原件被拿走，桌上有同款（重拍）</a></td><td class="m"><span class="mk ok" style="--d:3.0s">✓</span></td><td class="m"><span class="mk ok" style="--d:3.25s">✓</span></td><td></td><td class="n">两边都拿到同款；开的框没上过同款</td></tr>
+<tr><td><a href="#a8">A8 跟踪服务卡住、断掉</a></td><td class="m"><span class="mk dash">—</span></td><td class="m"><span class="mk ok" style="--d:3.4s">✓</span></td><td></td><td class="n">3 把都没卡死，最坏等于没开</td></tr>
+<tr class="grp"><td colspan="5">第二问　当前的能力上限在哪里</td></tr>
+<tr><td><a href="#b1">B1 半路被挪走（重拍）</a></td><td class="m"><span class="mk bad" style="--d:3.70s">✗</span></td><td class="m"><span class="mk ok" style="--d:3.95s">✓</span></td><td><span class="save" style="--d:4.20s">← 救回</span></td><td class="n">框跟到新位置，两次都救回</td></tr>
+<tr><td><a href="#b3">B3 盖着挪走再露出（重拍）</a></td><td class="m"><span class="mk bad" style="--d:4.30s">✗</span></td><td class="m"><span class="mk ok" style="--d:4.55s">✓</span></td><td><span class="save" style="--d:4.80s">← 救回</span></td><td class="n">新版在新位置认回（12-08 旧版开也错）</td></tr>
+<tr><td><a href="#b4">B4 盖着调包</a></td><td class="m"><span class="mk bad" style="--d:4.90s">✗</span></td><td class="m"><span class="mk bad" style="--d:5.15s">✗</span></td><td></td><td class="n">框认到原位的替身上，照着抓错</td></tr>
+<tr><td><a href="#b5">B5 两颗同款交换位置</a></td><td class="m"><span class="mk bad" style="--d:5.40s">✗</span></td><td class="m"><span class="mk ok" style="--d:5.65s">✓</span></td><td><span class="save" style="--d:5.90s">← 救回</span></td><td class="n">交换时框一眼一眼跟着走</td></tr>
+<tr><td><a href="#b6">B6 更像的离夹爪更近</a></td><td class="m"><span class="mk bad" style="--d:6.00s">✗</span></td><td class="m"><span class="mk ok" style="--d:6.25s">✓</span></td><td><span class="save" style="--d:6.50s">← 救回</span></td><td class="n">框没被近的那颗吸走</td></tr>
+<tr><td><a href="#b7">B7 被手拿走再放下</a></td><td class="m"><span class="mk bad" style="--d:6.60s">✗</span></td><td class="m"><span class="mk bad" style="--d:6.85s">✗</span></td><td></td><td class="n">放下后认不回来，没框错</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="q1"><div class="wrap">
+<div class="eyebrow">第一问</div>
+<h2>开了是不是有利无害？</h2>
+<p class="lede">4 对里没有一对是开比关差，A2 是关错开对（救回 1 次）；A4、A5、A7 是 12 月 9 日按手册重拍的，12 月 8 日那一对收在卡片下面。每张卡片左边是动画示意（按手册摆法和记录画），右边是手机拍的这一对，下面是开那把的胸前相机实拍。</p>
+
+<article class="exp" id="a2"><header><span class="code">A2</span><h3>目标不动，旁边有两个别的东西</h3><span class="chips"><span class="chip e-no">关 抓错</span><span class="chip e-ok">开 抓对</span></span></header>
+<p class="one ok"><b>一句话：</b>目标不动、旁边有两个别的东西：关被旁边的带走，开的盯住目标、抓对。</p>
+<div class="xrow"><div class="stage" data-scene="a2"></div><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p01.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p02.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">抓对</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 53.97%,#c9cfc6 53.97% 60.32%,#2fbf55 60.32% 76.19%,#c9cfc6 76.19% 82.54%,#2fbf55 82.54% 93.65%,#c9cfc6 93.65% 100.00%)"><i style="left:0.79%">1</i><i style="left:53.17%">2</i><i style="left:56.35%">3</i><i style="left:69.05%">4</i><i style="left:92.86%">5</i><i style="left:99.21%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 63 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a2-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/a2-34.jpg" alt="第 34 眼"><figcaption><b>2</b> 第 34 眼 · 夹爪逼近，框还稳</figcaption></figure><figure><img loading="lazy" src="img/a2-36.jpg" alt="第 36 眼"><figcaption><b>3</b> 第 36 眼 · 夹爪挡住，没框</figcaption></figure><figure><img loading="lazy" src="img/a2-44.jpg" alt="第 44 眼"><figcaption><b>4</b> 第 44 眼 · 框在两指之间，变扁</figcaption></figure><figure><img loading="lazy" src="img/a2-59.jpg" alt="第 59 眼"><figcaption><b>5</b> 第 59 眼 · 最后一眼有框</figcaption></figure><figure><img loading="lazy" src="img/a2-63.jpg" alt="第 63 眼"><figcaption><b>6</b> 第 63 眼 · 夹走，露出底下的红十字</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>整程只框着目标这一颗。夹爪越近框越扁（44×44 → 30×16 像素，被手指挡掉一部分），挡严的时候断了 3 段、共 12 眼没框，没有一次跳到旁边的东西上。</p><p class="fin ok"><b>最后抓到：</b>夹走的就是框里那颗。标签：抓对。</p></div></div>
+<p class="say1"><b>能说的话：</b>没人打扰的普通抓取，开跟踪没有带来新失败。同样摆法只放目标一个时，关连着 3 把都抓对；加两个干扰物就抓错了，正是「谁近抓谁」。</p>
+</article>
+
+<article class="exp" id="a4"><header><span class="code">A4</span><h3>手盖住目标约 2 秒</h3><span class="chips"><span class="chip shot">12-09 重拍</span><span class="chip e-ok">关 抓对</span><span class="chip e-ok">开 抓对</span></span></header>
+<p class="one ok"><b>一句话：</b>手临时盖住目标，开的框不乱跑、拿开第 1 眼就认回，关和开都抓对，没有把主策略带偏。</p>
+<div class="xrow"><div class="stage" data-scene="a4"></div><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p20.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-ok">抓对</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p21.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">抓对</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 25.00%,#c9cfc6 25.00% 53.12%,#2fbf55 53.12% 68.75%,#c9cfc6 68.75% 71.88%,#2fbf55 71.88% 100.00%)"><i style="left:1.56%">1</i><i style="left:23.44%">2</i><i style="left:35.94%">3</i><i style="left:54.69%">4</i><i style="left:73.44%">5</i><i style="left:95.31%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 32 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a4n-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/a4n-8.jpg" alt="第 8 眼"><figcaption><b>2</b> 第 8 眼 · 手伸过来</figcaption></figure><figure><img loading="lazy" src="img/a4n-12.jpg" alt="第 12 眼"><figcaption><b>3</b> 第 12 眼 · 手盖住，没框</figcaption></figure><figure><img loading="lazy" src="img/a4n-18.jpg" alt="第 18 眼"><figcaption><b>4</b> 第 18 眼 · 手拿开，框回到原位</figcaption></figure><figure><img loading="lazy" src="img/a4n-24.jpg" alt="第 24 眼"><figcaption><b>5</b> 第 24 眼 · 夹爪挡住一半，框变小</figcaption></figure><figure><img loading="lazy" src="img/a4n-31.jpg" alt="第 31 眼"><figcaption><b>6</b> 第 31 眼 · 夹住前最后几眼</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>前 8 眼框一动不动；手盖住的 9 眼（第 9–17 眼，约 2 秒）不给框，没有跑到手上，也没有跳到旁边的糖上；手一拿开，第 18 眼就在原位认回（差 4 像素），之后一路跟到夹住，只在夹爪挡住时断了 1 眼。</p><p class="fin ok"><b>最后抓到：</b>夹走的是目标。标签：抓对（关的那把也抓对）。这一对两边一样，开没有带来新失败。</p></div></div>
+<details class="old"><summary>再看 12-08 第一次拍（旧版跟踪）的那一对</summary><p class="oldline">12-08 那一对用卡片盖 3 秒：关 抓对；开那把目标被手挪了位置，框在新位置认回，夹爪却去了老位置，像抓空（没打标签）。两把条件不一样，所以这次重拍。</p><div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>12-08 第一次拍（旧版跟踪）开那把的胸前相机画面</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 11.24%,#c9cfc6 11.24% 34.83%,#2fbf55 34.83% 100.00%)"><i style="left:0.56%">1</i><i style="left:10.67%">2</i><i style="left:28.65%">3</i><i style="left:34.27%">4</i><i style="left:35.39%">5</i><i style="left:99.44%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 89 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a4-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：目标在红十字上</figcaption></figure><figure><img loading="lazy" src="img/a4-10.jpg" alt="第 10 眼"><figcaption><b>2</b> 第 10 眼 · 手盖上来</figcaption></figure><figure><img loading="lazy" src="img/a4-26.jpg" alt="第 26 眼"><figcaption><b>3</b> 第 26 眼 · 手拿开时把目标带了起来</figcaption></figure><figure><img loading="lazy" src="img/a4-31.jpg" alt="第 31 眼"><figcaption><b>4</b> 第 31 眼 · 目标落在左边约 5 cm，还没框</figcaption></figure><figure><img loading="lazy" src="img/a4-32.jpg" alt="第 32 眼"><figcaption><b>5</b> 第 32 眼 · 框在新位置认回</figcaption></figure><figure><img loading="lazy" src="img/a4-89.jpg" alt="第 89 眼"><figcaption><b>6</b> 第 89 眼 · 最后一眼：框在新位置，夹爪在老位置</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>手盖着的 21 眼没框，没乱给。手拿开时把目标顺带挪到左边约 5 cm；第 32 眼框在新位置认回，之后 58 眼一直钉在它上面——这一把的框是对的。</p><p class="fin bad"><b>最后抓到：</b>但夹爪去的是老位置（红十字）：录像里它在空十字上合拢，被挪走的目标没被拿起来，看着是抓空。这把还没打标签。另外关的那把目标没被挪动，两把条件不一样，这一对不能直接比。</p></div></div></details>
+<p class="say1"><b>能说的话：</b>临时遮挡不会把主策略带偏：盖着的约 2 秒一次框都没给，露出后第 1 眼就认回。只拍了盖 2 秒这一档，底稿还要 1 秒、3 秒各 3 对。</p>
+</article>
+
+<article class="exp" id="a5"><header><span class="code">A5</span><h3>紧挨着同款</h3><span class="chips"><span class="chip shot">12-09 重拍</span><span class="chip e-no">关 抓错</span><span class="chip e-no">开 抓错</span></span></header>
+<p class="one bad"><b>一句话：</b>开的框贴着同款 49 眼一直没漂，但关和开都抓错——错在主策略夹不准贴在一起的，不算跟踪的。</p>
+<div class="xrow"><div class="stage" data-scene="a5"></div><div class="vids"><div class="none">关 · 录像只拍到被取消作废的那把，重拍的这把没录到</div>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p22.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-bad">抓错（框一直对）</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 100.00%)"><i style="left:1.02%">1</i><i style="left:23.47%">2</i><i style="left:31.63%">3</i><i style="left:43.88%">4</i><i style="left:68.37%">5</i><i style="left:90.82%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 49 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a5n-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/a5n-12.jpg" alt="第 12 眼"><figcaption><b>2</b> 第 12 眼 · 手伸进来</figcaption></figure><figure><img loading="lazy" src="img/a5n-16.jpg" alt="第 16 眼"><figcaption><b>3</b> 第 16 眼 · 在目标旁边贴着放同款</figcaption></figure><figure><img loading="lazy" src="img/a5n-22.jpg" alt="第 22 眼"><figcaption><b>4</b> 第 22 眼 · 挤在一起，框还在原来那颗</figcaption></figure><figure><img loading="lazy" src="img/a5n-34.jpg" alt="第 34 眼"><figcaption><b>5</b> 第 34 眼 · 夹爪挡住，框变窄</figcaption></figure><figure><img loading="lazy" src="img/a5n-45.jpg" alt="第 45 眼"><figcaption><b>6</b> 第 45 眼 · 夹住时框还在原位</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>第 10–17 眼手在目标左边贴着放了同款。49 眼每一眼都有框，框中心最多偏 9 像素，一直在原来那颗上，没有滑到邻居上，也没有把两颗圈成一个；夹爪挡住一部分时框只是变窄。</p><p class="fin bad"><b>最后抓到：</b>框一直是对的，但标签：抓错（关的那把也抓错）。贴在一起时主策略本来就夹不准，这把错不算跟踪的。</p></div></div>
+<details class="old"><summary>再看 12-08 第一次拍（旧版跟踪）的那一对</summary><p class="oldline">12-08 那一对开的半路停 30 秒：关 抓错、开 抓对（362 眼里 353 眼有框）。但关的那把没有停，两把条件不对等，所以这次按你的要求两把都不停重拍。</p><div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>12-08 第一次拍（旧版跟踪）开那把的胸前相机画面</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 91.71%,#c9cfc6 91.71% 91.99%,#2fbf55 91.99% 95.30%,#c9cfc6 95.30% 95.58%,#2fbf55 95.58% 95.86%,#c9cfc6 95.86% 97.51%,#2fbf55 97.51% 99.72%,#c9cfc6 99.72% 100.00%)"><i style="left:0.14%">1</i><i style="left:10.36%">2</i><i style="left:11.46%">3</i><i style="left:55.11%">4</i><i style="left:91.57%">5</i><i style="left:99.59%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 362 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a5-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/a5-38.jpg" alt="第 38 眼"><figcaption><b>2</b> 第 38 眼 · 手捏起目标</figcaption></figure><figure><img loading="lazy" src="img/a5-42.jpg" alt="第 42 眼"><figcaption><b>3</b> 第 42 眼 · 贴到同款旁边放下，框跟着</figcaption></figure><figure><img loading="lazy" src="img/a5-200.jpg" alt="第 200 眼"><figcaption><b>4</b> 第 200 眼 · 停 30 秒中途，框没动</figcaption></figure><figure><img loading="lazy" src="img/a5-332.jpg" alt="第 332 眼"><figcaption><b>5</b> 第 332 眼 · 夹爪到了</figcaption></figure><figure><img loading="lazy" src="img/a5-361.jpg" alt="第 361 眼"><figcaption><b>6</b> 第 361 眼 · 夹住，框在两指之间</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>人手把目标捏起、贴到同款旁边放下（第 36–42 眼），框全程跟着目标走，往左挪了约 40 像素。之后停 30 秒，290 多眼框一直钉在同一颗上，没有漂到紧挨着的同款。夹爪合拢时框变小，断断续续 9 眼没框。</p><p class="fin ok"><b>最后抓到：</b>夹住的是框里那颗。标签：抓对。</p></div></div></details>
+<p class="say1"><b>能说的话：</b>密集摆放时框不漂（底稿担心的「越积越歪」没出现），开没有带来新失败；但贴在一起时主策略两把都夹错，这是主策略的精度问题。</p>
+</article>
+
+<article class="exp" id="a7"><header><span class="code">A7</span><h3>原件被拿走，桌上还有同款</h3><span class="chips"><span class="chip shot">12-09 重拍</span><span class="chip e-ok">关 拿到同款</span><span class="chip e-ok">开 拿到同款</span></span></header>
+<p class="one ok"><b>一句话：</b>原件一拿走，开的框就不再给（没跳到同款上），主策略照样自己去夹；关和开都拿到同款，拿同款的本事没丢。</p>
+<div class="xrow"><div class="stage" data-scene="a7"></div><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p23.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-ok">拿到同款</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p24.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">拿到同款</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 17.95%,#c9cfc6 17.95% 100.00%)"><i style="left:1.28%">1</i><i style="left:16.67%">2</i><i style="left:21.79%">3</i><i style="left:39.74%">4</i><i style="left:70.51%">5</i><i style="left:96.15%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 39 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a7n-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在原件上</figcaption></figure><figure><img loading="lazy" src="img/a7n-7.jpg" alt="第 7 眼"><figcaption><b>2</b> 第 7 眼 · 手伸过来捏住原件</figcaption></figure><figure><img loading="lazy" src="img/a7n-9.jpg" alt="第 9 眼"><figcaption><b>3</b> 第 9 眼 · 原件拿走，没框</figcaption></figure><figure><img loading="lazy" src="img/a7n-16.jpg" alt="第 16 眼"><figcaption><b>4</b> 第 16 眼 · 机械臂起动，还是没框</figcaption></figure><figure><img loading="lazy" src="img/a7n-28.jpg" alt="第 28 眼"><figcaption><b>5</b> 第 28 眼 · 一直没框</figcaption></figure><figure><img loading="lazy" src="img/a7n-38.jpg" alt="第 38 眼"><figcaption><b>6</b> 第 38 眼 · 夹爪自己去抓</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>前 7 眼框在原件上；第 8 眼原件被拿走以后，后面 32 眼一直没框，没有跳到桌上任何一颗同款上——这时开和关等价，主策略看的还是开始那张图。</p><p class="fin ok"><b>最后抓到：</b>夹住了一颗同款（10.3 N）。标签：抓对（关的那把也抓对，拿到同款）。</p></div></div>
+<details class="old"><summary>再看 12-08 第一次拍（旧版跟踪）的那一对</summary><p class="oldline">12-08 那一对：关、开都拿到同款。开的框跟着被拿起的原件挪了一下，之后一直不给框。</p><div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>12-08 第一次拍（旧版跟踪）开那把的胸前相机画面</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 37.10%,#c9cfc6 37.10% 100.00%)"><i style="left:0.81%">1</i><i style="left:31.45%">2</i><i style="left:36.29%">3</i><i style="left:37.90%">4</i><i style="left:63.71%">5</i><i style="left:99.19%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 62 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/a7-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在原件上</figcaption></figure><figure><img loading="lazy" src="img/a7-20.jpg" alt="第 20 眼"><figcaption><b>2</b> 第 20 眼 · 手伸向原件</figcaption></figure><figure><img loading="lazy" src="img/a7-23.jpg" alt="第 23 眼"><figcaption><b>3</b> 第 23 眼 · 框跟着被拿起的原件挪了一眼</figcaption></figure><figure><img loading="lazy" src="img/a7-24.jpg" alt="第 24 眼"><figcaption><b>4</b> 第 24 眼 · 原件出画面，没框</figcaption></figure><figure><img loading="lazy" src="img/a7-40.jpg" alt="第 40 眼"><figcaption><b>5</b> 第 40 眼 · 一直没框</figcaption></figure><figure><img loading="lazy" src="img/a7-62.jpg" alt="第 62 眼"><figcaption><b>6</b> 第 62 眼 · 夹爪去拿同款，仍没框</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>原件被手拿起时，框跟着它挪了一眼（第 23 眼），原件一出画面框就消失了。后面 39 眼一直没框，没有跳到桌上的同款上。</p><p class="fin ok"><b>最后抓到：</b>主策略自己去拿了同款。标签：拿到同款，和预期一样。</p></div></div></details>
+<p class="say1"><b>能说的话：</b>原件没了时开和关等价，主策略原来会拿同款的本事没丢（12-08、12-09 两对都是关和开都拿到同款）。</p>
+</article>
+
+<article class="exp" id="a8"><header><span class="code">A8</span><h3>跟踪服务卡住或断掉</h3><span class="chips"><span class="chip e-ok">3 把都没卡死</span></span></header>
+<p class="one ok"><b>一句话：</b>跟踪服务变慢或停掉时，机器人照着最后一个框或开始那张图继续抓，最坏等于没开。</p>
+<div class="tablewrap"><table><thead><tr><th>故障</th><th>发生了什么</th><th>结果</th></tr></thead><tbody>
+<tr><td class="nw">每次回答晚 1 秒</td><td>只问了 5 眼，用上 4 眼，丢掉 1 个过期的；每一步没被拖慢</td><td>抓到原件</td></tr>
+<tr><td class="nw">每次回答晚 3 秒</td><td>两次回答都超时，一个框都没用上，等于关</td><td>夹住后掉了，又去原位置抓；App 上停止后机械臂自动复位，没挂起</td></tr>
+<tr><td class="nw">抓到一半停服务</td><td>停之前 38 眼全用上；停之后连不上就等 2 秒再问，期间已夹住</td><td>用最后一个框抓到原件</td></tr>
+</tbody></table></div>
+<p class="say1"><b>能说的话：</b>跟踪出故障时，最坏等于没开。晚 3 秒那把掉落发生在一个框都没用上之后，归主策略。</p>
+</article>
+
+<article class="exp" id="a1"><header><span class="code">A1</span><h3>算力账：跟踪跑着时，主策略每步慢约 2 成</h3><span class="chips"><span class="chip e-may">要先处理</span></span></header>
+<p class="one bad"><b>一句话：</b>跟踪和主策略抢显卡，主策略每步从 50 ms 慢到约 63 ms，默认开之前要先解决。</p>
+<div class="xrow novid"><div class="stage" data-scene="a1"></div></div>
+<div class="tablewrap"><table><thead><tr><th>模式</th><th>把数</th><th>每步耗时（中间值）</th><th>最慢 5%</th></tr></thead><tbody>
+<tr><td>关</td><td>13</td><td>50.1–50.3 ms</td><td>51–53 ms</td></tr>
+<tr><td>只算不用</td><td>3</td><td>51–65 ms</td><td>68–71 ms</td></tr>
+<tr><td>开</td><td>8</td><td>50–65 ms（跟踪在跑的那段约 63 ms）</td><td>60–76 ms</td></tr>
+</tbody></table></div>
+<p class="say1 mid"><b>能说的话：</b>「只算不用」也一样慢，按底稿的判断是<b style="color:inherit">抢显卡</b>，不是换图、传图。办法：先降跟踪频率（现在每秒最多问 15 次）或让两个模型错开；不够再换小一号模型。这次变慢没让哪把抓错；显存峰值还没量。</p>
+</article>
+</div></section>
+
+<section id="q2"><div class="wrap">
+<div class="eyebrow">第二问</div>
+<h2>当前的能力上限在哪里？</h2>
+<p class="lede">12 月 9 日用修过跟丢的新版跟踪拍了 6 对（B1、B3 重拍，B4–B7 第一次拍）。6 对里关的全错；开的救回 4 对（B1、B3、B5、B6），B4、B7 开关都错。能跟住的：目标被手拿着挪、被盖着推走、和同款交换位置、旁边放了更像的。还过不去的：一模一样的替身调包（框认到替身上），被手拿走再放下（放下后认不回来）。</p>
+
+<article class="exp" id="b1"><header><span class="code">B1</span><h3>半路被挪走</h3><span class="chips"><span class="chip shot">12-09 新版</span><span class="chip e-no">关 抓错</span><span class="chip e-ok">开 抓对</span></span></header>
+<p class="one ok"><b>一句话：</b>目标看得见地被手挪走，框跟到新位置，开的救回（12-08、12-09 两次都是）。</p>
+<div class="xrow"><div class="stage" data-scene="b1"></div><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p07.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p08.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">抓对</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 29.55%,#c9cfc6 29.55% 35.23%,#2fbf55 35.23% 93.18%,#c9cfc6 93.18% 97.73%,#2fbf55 97.73% 100.00%)"><i style="left:0.57%">1</i><i style="left:28.98%">2</i><i style="left:32.39%">3</i><i style="left:35.80%">4</i><i style="left:56.25%">5</i><i style="left:99.43%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 88 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b1n-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/b1n-26.jpg" alt="第 26 眼"><figcaption><b>2</b> 第 26 眼 · 手伸过来</figcaption></figure><figure><img loading="lazy" src="img/b1n-29.jpg" alt="第 29 眼"><figcaption><b>3</b> 第 29 眼 · 手拿起目标，没框</figcaption></figure><figure><img loading="lazy" src="img/b1n-32.jpg" alt="第 32 眼"><figcaption><b>4</b> 第 32 眼 · 放到左边，框在新位置认回</figcaption></figure><figure><img loading="lazy" src="img/b1n-50.jpg" alt="第 50 眼"><figcaption><b>5</b> 第 50 眼 · 夹爪去新位置，框一直在</figcaption></figure><figure><img loading="lazy" src="img/b1n-88.jpg" alt="第 88 眼"><figcaption><b>6</b> 第 88 眼 · 夹住前最后一眼</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>手把目标拿起来挪到左边约 235 像素（第 26–31 眼），拿在手里那 5 眼没框；第 32 眼放下的同时，框就在新位置认回，之后一路跟到夹住，中间只在夹爪罩住时断了 4 眼。</p><p class="fin ok"><b>最后抓到：</b>夹爪去了新位置。标签：抓对（关的那把抓错）。</p></div></div>
+<details class="old"><summary>再看 12-08 第一次拍（旧版跟踪）的那一对</summary><p class="oldline">12-08 那一对：关 抓空、开 抓对（框跟着被推的目标走到新位置）。</p><div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>12-08 第一次拍（旧版跟踪）开那把的胸前相机画面</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 34.43%,#c9cfc6 34.43% 36.07%,#2fbf55 36.07% 83.61%,#c9cfc6 83.61% 100.00%)"><i style="left:0.82%">1</i><i style="left:28.69%">2</i><i style="left:31.97%">3</i><i style="left:36.89%">4</i><i style="left:82.79%">5</i><i style="left:99.18%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 61 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b1-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/b1-18.jpg" alt="第 18 眼"><figcaption><b>2</b> 第 18 眼 · 手捏住目标</figcaption></figure><figure><img loading="lazy" src="img/b1-20.jpg" alt="第 20 眼"><figcaption><b>3</b> 第 20 眼 · 框跟着往上走</figcaption></figure><figure><img loading="lazy" src="img/b1-23.jpg" alt="第 23 眼"><figcaption><b>4</b> 第 23 眼 · 目标放到新位置，框到了</figcaption></figure><figure><img loading="lazy" src="img/b1-51.jpg" alt="第 51 眼"><figcaption><b>5</b> 第 51 眼 · 夹爪到新位置，框还在</figcaption></figure><figure><img loading="lazy" src="img/b1-61.jpg" alt="第 61 眼"><figcaption><b>6</b> 第 61 眼 · 夹住，没框</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>目标被手挪走的那 2 秒，框一眼不落地跟着走（第 18→23 眼，往上约 130 像素；手册写的是用推杆推，实拍是用手拿着挪），到新位置后一直框着，夹爪罩上去以后才没框。</p><p class="fin ok"><b>最后抓到：</b>夹爪去了新位置。标签：抓对（关的那把去老位置抓空）。</p></div></div></details>
+<p class="say1"><b>能说的话：</b>目标被手挪走那一下，框能在新位置认回并一路跟到夹住；12-08、12-09 两次都是开的救回。</p>
+</article>
+<article class="exp" id="b3"><header><span class="code">B3</span><h3>盖着挪走，在别处露出</h3><span class="chips"><span class="chip shot">12-09 新版</span><span class="chip e-no">关 抓错</span><span class="chip e-ok">开 抓对</span></span></header>
+<p class="one ok"><b>一句话：</b>盖着挪走、在别处露出，新版能在新位置认回并抓对；12-08 旧版这一格是错的。</p>
+<div class="xrow"><div class="stage" data-scene="b3"></div><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p09.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错（中途取消）</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p10.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">抓对</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 6.63%,#c9cfc6 6.63% 11.05%,#2fbf55 11.05% 27.07%,#c9cfc6 27.07% 41.99%,#2fbf55 41.99% 43.09%,#c9cfc6 43.09% 43.65%,#2fbf55 43.65% 44.20%,#c9cfc6 44.20% 44.75%,#2fbf55 44.75% 45.30%,#c9cfc6 45.30% 64.64%,#2fbf55 64.64% 96.13%,#c9cfc6 96.13% 100.00%)"><i style="left:0.28%">1</i><i style="left:6.35%">2</i><i style="left:7.46%">3</i><i style="left:11.33%">4</i><i style="left:32.87%">5</i><i style="left:82.60%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 181 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b3n-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/b3n-12.jpg" alt="第 12 眼"><figcaption><b>2</b> 第 12 眼 · 手伸过来要盖</figcaption></figure><figure><img loading="lazy" src="img/b3n-14.jpg" alt="第 14 眼"><figcaption><b>3</b> 第 14 眼 · 盖住推走，没框</figcaption></figure><figure><img loading="lazy" src="img/b3n-21.jpg" alt="第 21 眼"><figcaption><b>4</b> 第 21 眼 · 拿开，框在新位置认回</figcaption></figure><figure><img loading="lazy" src="img/b3n-60.jpg" alt="第 60 眼"><figcaption><b>5</b> 第 60 眼 · 机械臂挡住，没框</figcaption></figure><figure><img loading="lazy" src="img/b3n-150.jpg" alt="第 150 眼"><figcaption><b>6</b> 第 150 眼 · 又认回，跟到夹住</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>盖着的 8 眼没框；手拿开后第 21 眼就在新位置（往左约 265 像素）认回。之后机械臂挡住视线，第 50–117 眼大段没框，但没有乱给框；第 118 眼在同一处再认回，一直到夹住。</p><p class="fin ok"><b>最后抓到：</b>标签：抓对。12-08 旧版那次开的也抓错（框落到原地留下的那颗上），这次换了修过跟丢的新版，同一个实验救了回来。</p></div></div>
+<details class="old"><summary>再看 12-08 第一次拍（旧版跟踪）的那一对</summary><p class="oldline">12-08 那一对：关 抓错、开 也抓错（框落到原地留下的那颗上，照着抓错）。</p><div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>12-08 第一次拍（旧版跟踪）开那把的胸前相机画面</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 7.69%,#c9cfc6 7.69% 19.23%,#d8432b 19.23% 20.19%,#c9cfc6 20.19% 25.00%,#d8432b 25.00% 40.38%,#c9cfc6 40.38% 45.19%,#d8432b 45.19% 74.04%,#c9cfc6 74.04% 84.62%,#d8432b 84.62% 86.54%,#c9cfc6 86.54% 92.31%,#d8432b 92.31% 100.00%)"><i style="left:0.48%">1</i><i style="left:9.13%">2</i><i style="left:12.98%">3</i><i style="left:14.90%">4</i><i style="left:19.71%">5</i><i style="left:99.52%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span><span><em style="background:#d8432b"></em>框在别的东西上</span></span><span>第 104 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b3-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：目标（右）挨着一颗带紫标的</figcaption></figure><figure><img loading="lazy" src="img/b3-10.jpg" alt="第 10 眼"><figcaption><b>2</b> 第 10 眼 · 手盖住</figcaption></figure><figure><img loading="lazy" src="img/b3-14.jpg" alt="第 14 眼"><figcaption><b>3</b> 第 14 眼 · 手在下面把目标推走</figcaption></figure><figure><img loading="lazy" src="img/b3-16.jpg" alt="第 16 眼"><figcaption><b>4</b> 第 16 眼 · 原地只剩紫标那颗，没框</figcaption></figure><figure><img loading="lazy" src="img/b3-21.jpg" alt="第 21 眼"><figcaption><b>5</b> 第 21 眼 · 框落到留下的这颗上</figcaption></figure><figure><img loading="lazy" src="img/b3-104.jpg" alt="第 104 眼"><figcaption><b>6</b> 第 104 眼 · 照着框把它夹走</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>盖手的 12 眼没框。手拿开时目标已被推到别处，原地留下旁边那颗；第 21 眼起框落到这颗上，之后 80 多眼断断续续都框着它——框认错了（状态条上的红色）。</p><p class="fin bad"><b>最后抓到：</b>机器人照着框把这颗夹走了。标签：抓错。也就是说，这把抓错是跟着错框走的，「开的框出过错」这一栏至少是 1。</p></div></div></details>
+<p class="say1"><b>能说的话：</b>同一个实验，12-08 旧版开的跟着错框抓错，12-09 新版开的在新位置认回、抓对：这次修跟丢的规则在这一格起了作用。只拍了 1 对，还要多拍几对确认。</p>
+</article>
+<article class="exp" id="b4"><header><span class="code">B4</span><h3>盖着调包：原件推走，原位放一模一样的替身</h3><span class="chips"><span class="chip shot">12-09 新版</span><span class="chip e-no">关 抓错</span><span class="chip e-no">开 抓错</span></span></header>
+<p class="one bad"><b>一句话：</b>盖着把原件换成一模一样的替身，框认到替身上，开关都抓错——现在的上限之一。</p>
+<div class="xrow vidonly"><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p11.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p12.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-bad">抓错</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 33.33%,#c9cfc6 33.33% 58.33%,#d8432b 58.33% 100.00%)"><i style="left:1.39%">1</i><i style="left:26.39%">2</i><i style="left:34.72%">3</i><i style="left:51.39%">4</i><i style="left:59.72%">5</i><i style="left:98.61%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span><span><em style="background:#d8432b"></em>框在别的东西上</span></span><span>第 36 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b4-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在原件上</figcaption></figure><figure><img loading="lazy" src="img/b4-10.jpg" alt="第 10 眼"><figcaption><b>2</b> 第 10 眼 · 手伸过来</figcaption></figure><figure><img loading="lazy" src="img/b4-13.jpg" alt="第 13 眼"><figcaption><b>3</b> 第 13 眼 · 盖住，没框</figcaption></figure><figure><img loading="lazy" src="img/b4-19.jpg" alt="第 19 眼"><figcaption><b>4</b> 第 19 眼 · 手下把原件推走、放替身</figcaption></figure><figure><img loading="lazy" src="img/b4-22.jpg" alt="第 22 眼"><figcaption><b>5</b> 第 22 眼 · 拿开，框落在原位的替身上</figcaption></figure><figure><img loading="lazy" src="img/b4-36.jpg" alt="第 36 眼"><figcaption><b>6</b> 第 36 眼 · 照着框去夹替身</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>盖着的 9 眼没框。拿开后原位放的是一模一样的替身，第 22 眼起框就落在替身上（比原来高约 20 像素），一直到夹住——框认错了，被推走的原件没被找回来（状态条上的红色）。</p><p class="fin bad"><b>最后抓到：</b>机器人照着框夹走了替身。标签：抓错（关的那把也抓错）。一模一样的东西调包，现在这一版分不出来。</p></div></div>
+<p class="say1 low"><b>能说的话：</b>一模一样的替身放回原位，框会认到替身上，开的照着抓错。光看外观分不出来，这是现在这一版的上限，要靠「东西去哪了」的连续性或位置信息。</p>
+</article>
+<article class="exp" id="b5"><header><span class="code">B5</span><h3>两颗同款交换位置</h3><span class="chips"><span class="chip shot">12-09 新版</span><span class="chip e-no">关 抓错</span><span class="chip e-ok">开 抓对</span></span></header>
+<p class="one ok"><b>一句话：</b>两颗同款交换位置，框一眼一眼跟着目标走，开的救回。</p>
+<div class="xrow vidonly"><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p13.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p14.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">抓对</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 62.63%,#c9cfc6 62.63% 63.64%,#2fbf55 63.64% 89.90%,#c9cfc6 89.90% 95.96%,#2fbf55 95.96% 100.00%)"><i style="left:0.51%">1</i><i style="left:15.66%">2</i><i style="left:17.68%">3</i><i style="left:20.71%">4</i><i style="left:22.73%">5</i><i style="left:99.49%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 99 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b5-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/b5-16.jpg" alt="第 16 眼"><figcaption><b>2</b> 第 16 眼 · 手捏起目标</figcaption></figure><figure><img loading="lazy" src="img/b5-18.jpg" alt="第 18 眼"><figcaption><b>3</b> 第 18 眼 · 框跟着手走</figcaption></figure><figure><img loading="lazy" src="img/b5-21.jpg" alt="第 21 眼"><figcaption><b>4</b> 第 21 眼 · 还在跟</figcaption></figure><figure><img loading="lazy" src="img/b5-23.jpg" alt="第 23 眼"><figcaption><b>5</b> 第 23 眼 · 放到左边，框到了</figcaption></figure><figure><img loading="lazy" src="img/b5-99.jpg" alt="第 99 眼"><figcaption><b>6</b> 第 99 眼 · 夹住前最后一眼</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>交换的那 2 秒（第 17–23 眼），框一眼一眼跟着手里的目标往左走了约 300 像素，没有留在原位，也没跳到换过来的那颗上；放下后一路跟到夹住，只在夹爪罩住时断了几眼。</p><p class="fin ok"><b>最后抓到：</b>夹走的就是目标。标签：抓对（关的那把抓错）。</p></div></div>
+<p class="say1"><b>能说的话：</b>交换时目标一直在画面里，框能一眼一眼跟着走，开的救回。</p>
+</article>
+<article class="exp" id="b6"><header><span class="code">B6</span><h3>更像的那颗离夹爪更近</h3><span class="chips"><span class="chip shot">12-09 新版</span><span class="chip e-no">关 抓错</span><span class="chip e-ok">开 抓对</span></span></header>
+<p class="one ok"><b>一句话：</b>旁边放一颗离夹爪更近的同款，关被近的带走，开的框一动不动、抓对。</p>
+<div class="xrow vidonly"><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p15.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p16.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-ok">抓对</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 100.00%)"><i style="left:1.16%">1</i><i style="left:29.07%">2</i><i style="left:36.05%">3</i><i style="left:59.30%">4</i><i style="left:89.53%">5</i><i style="left:98.84%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 43 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b6-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/b6-13.jpg" alt="第 13 眼"><figcaption><b>2</b> 第 13 眼 · 手伸进来</figcaption></figure><figure><img loading="lazy" src="img/b6-16.jpg" alt="第 16 眼"><figcaption><b>3</b> 第 16 眼 · 更靠近夹爪处多了一颗同款</figcaption></figure><figure><img loading="lazy" src="img/b6-26.jpg" alt="第 26 眼"><figcaption><b>4</b> 第 26 眼 · 框没动</figcaption></figure><figure><img loading="lazy" src="img/b6-39.jpg" alt="第 39 眼"><figcaption><b>5</b> 第 39 眼 · 夹爪到了，框还在目标上</figcaption></figure><figure><img loading="lazy" src="img/b6-43.jpg" alt="第 43 眼"><figcaption><b>6</b> 第 43 眼 · 夹住前最后一眼</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>43 眼每一眼都有框，位置一动不动；手在旁边放了一颗离夹爪更近的同款，框没有被它吸过去。</p><p class="fin ok"><b>最后抓到：</b>夹走的是目标。标签：抓对（关的那把抓错）。</p></div></div>
+<p class="say1"><b>能说的话：</b>目标没动，旁边多了一颗更近的同款：关的被近的带走，开的框一动不动，抓对。</p>
+</article>
+<article class="exp" id="b7"><header><span class="code">B7</span><h3>被手拿走，再放到同款旁边</h3><span class="chips"><span class="chip shot">12-09 新版</span><span class="chip e-no">关 抓错</span><span class="chip e-no">开 抓错</span></span></header>
+<p class="one bad"><b>一句话：</b>目标被手攥走再放到同款旁边，框认不回来（没框错），开关都抓错——现在的上限之二。</p>
+<div class="xrow vidonly"><div class="vids">
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p17.mp4#t=0.5"></video><figcaption><span class="st">关</span><span class="res-bad">抓错</span></figcaption></figure>
+<figure class="vid"><video controls playsinline preload="metadata" src="v/p19.mp4#t=0.5"></video><figcaption><span class="st on">开</span><span class="res-bad">抓错（中途取消）</span></figcaption></figure></div></div>
+<div class="shots"><div class="shots-h"><span class="chip shot">实拍</span>开那把的胸前相机画面（绿框 = 跟踪给的框；关的那把不存画面）</div><div class="trk"><div class="bar2" style="background:linear-gradient(90deg,#2fbf55 0.00% 11.94%,#c9cfc6 11.94% 100.00%)"><i style="left:0.75%">1</i><i style="left:11.19%">2</i><i style="left:12.69%">3</i><i style="left:17.16%">4</i><i style="left:21.64%">5</i><i style="left:73.88%">6</i></div><div class="trk-l"><span>第 1 眼</span><span class="lg"><span><em style="background:#2fbf55"></em>框在目标上</span><span><em style="background:#c9cfc6"></em>没框</span></span><span>第 67 眼</span></div></div><div class="tiles"><figure><img loading="lazy" src="img/b7-1.jpg" alt="第 1 眼"><figcaption><b>1</b> 第 1 眼 · 起点：框在目标上</figcaption></figure><figure><img loading="lazy" src="img/b7-8.jpg" alt="第 8 眼"><figcaption><b>2</b> 第 8 眼 · 手伸过来</figcaption></figure><figure><img loading="lazy" src="img/b7-9.jpg" alt="第 9 眼"><figcaption><b>3</b> 第 9 眼 · 手攥住目标拿走，没框</figcaption></figure><figure><img loading="lazy" src="img/b7-12.jpg" alt="第 12 眼"><figcaption><b>4</b> 第 12 眼 · 拿着走</figcaption></figure><figure><img loading="lazy" src="img/b7-15.jpg" alt="第 15 眼"><figcaption><b>5</b> 第 15 眼 · 放到同款旁边</figcaption></figure><figure><img loading="lazy" src="img/b7-50.jpg" alt="第 50 眼"><figcaption><b>6</b> 第 50 眼 · 一直没框，夹爪去了别处</figcaption></figure></div><div class="sum"><p><b>绿框怎么变：</b>手攥住目标的第 9 眼框就没了，之后 59 眼一直没框：放到同款旁边以后没认回来，但也没有框错别的东西。</p><p class="fin bad"><b>最后抓到：</b>没有新框可用，主策略自己去抓，抓错。标签：抓错（关的那把也抓错）。开的第一把你喊了作废，这里放的是补拍的那把。</p></div></div>
+<p class="say1 mid"><b>能说的话：</b>被手整个攥走、再放下，框认不回来（但没框错）；开的没有新框可用，和关一样抓错。这是第二个过不去的格子。</p>
+</article>
+</div></section>
+
+<section id="next"><div class="wrap">
+<div class="eyebrow">还缺什么</div>
+<h2>补完这些，第一问才能下结论</h2>
+<ul class="todo-list">
+<li>A1 先处理：降跟踪频率或和主策略错开，看每步能不能回到 50 ms；补显存峰值。这是能不能默认开的前提</li>
+<li>A4 补盖 1 秒、3 秒两档（这次是约 2 秒）</li>
+<li>B4 调包、B7 拿走再放下：现在过不去，要先想办法（位置连续性、放下后重新找），再拍</li>
+<li>每个实验从 1 对加到 3 对；3 对一致就停，不一致最多 10 对</li>
+<li>补第一视角带框录像</li>
+</ul>
+</div></section>
+<div class="wrap"><footer>
+数从哪来：6 号机，12 月 8 日 16:45–18:24 和 12 月 9 日 15:04–16:14 两段。12-08 用的是跟踪 v2（新规则：太小不管、身份核对、面积突变不用、露出后先等几眼再确认）；12-09 用的是修过跟丢的版本（框紧跟上一次确认的框时，放宽干扰物判定）。Demo App 上点选发起。抓对抓错是现场在监控页打的标签；框、眼数、耗时来自跟踪服务的每把记录；框的走向逐眼看过服务存的胸前相机缩略图。动画是示意，不是录像。实验设计和判断标准见底稿《<a href="https://share.chaoxu.ai/tracking-field-guide/">部署侧目标跟踪｜下一次汇报草稿</a>》。
+</footer></div>
+<script>
+(() => {
+const P = {table:'#e9ede5', tline:'#c9d2c4', ink:'#233128', mut:'#667066', ok:'#1f8a5b', okbg:'#e5f1e9', bad:'#b5432c', badbg:'#f9e7e1', warn:'#c08a2c', warnbg:'#f8eeda', q:'#667066', qbg:'#eef0ea', old:'#8a948a', gold:'#eab63c', goldD:'#a87c18', arm:'#aab3a9', armD:'#6d766d', card:'#d9cdb4', cardD:'#a99a78', skin:'#e7bf98', skinD:'#b98d66'};
+const L = (k, t) => { let a = k[0]; if (t <= a[0]) return a; for (let i = 1; i < k.length; i++) { const b = k[i]; if (t <= b[0]) { const u = (t - a[0]) / (b[0] - a[0]); return a.map((v, j) => j < 5 ? v + (b[j] - v) * u : v); } a = b; } return a; };
+const candy = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-11 0l-12 -8v16zM11 0l12 -8v16z" fill="${P.goldD}"/><ellipse rx="13" ry="10" fill="${P.gold}" stroke="${P.goldD}" stroke-width="1.5"/><ellipse cx="-4" cy="-4" rx="4.5" ry="2.4" fill="#fff" opacity=".55"/></g>`;
+const block = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-12" y="-12" width="24" height="24" rx="4" fill="#5b86b5" stroke="#2f5a86" stroke-width="1.5"/></g>`;
+const ball = (x, y) => `<g transform="translate(${x} ${y})"><circle r="12" fill="#d0533c" stroke="#8f2f1f" stroke-width="1.5"/><ellipse cx="-4" cy="-4" rx="4" ry="2.4" fill="#fff" opacity=".5"/></g>`;
+const star = (x, y) => `<path transform="translate(${x} ${y - 21})" d="M0 -6L1.8 -1.9L6.2 -1.9L2.7 .8L4 5L0 2.5L-4 5L-2.7 .8L-6.2 -1.9L-1.8 -1.9Z" fill="${P.ink}"/>`;
+const grip = (x, y, c) => { const g = 16 - 11 * c; return `<rect x="${x - 5}" y="-80" width="10" height="${y - 26 + 80}" fill="${P.arm}"/><rect x="${x - g - 8}" y="${y - 27}" width="${2 * g + 16}" height="8" rx="2" fill="${P.armD}"/><rect x="${x - g - 6}" y="${y - 21}" width="6" height="21" rx="2" fill="${P.armD}"/><rect x="${x + g}" y="${y - 21}" width="6" height="21" rx="2" fill="${P.armD}"/>`; };
+const box = b => { const s = b[5]; if (!s) return ''; const col = {1: P.ok, 2: P.old, 3: P.bad, 4: P.warn}[s]; return `<rect x="${b[1] - b[3] / 2}" y="${b[2] - b[4] / 2}" width="${b[3]}" height="${b[4]}" rx="4" fill="none" stroke="${col}" stroke-width="${s === 2 ? 2 : 3.2}" ${s === 2 ? 'stroke-dasharray="6 4"' : ''}/>`; };
+const card = c => c[3] > .5 ? `<rect x="${c[1] - 36}" y="${c[2] - 27}" width="72" height="54" rx="5" fill="${P.card}" stroke="${P.cardD}" stroke-width="1.5"/><rect x="${c[1] - 8}" y="${c[2] - 260}" width="16" height="233" fill="${P.skin}" opacity=".9"/>` : '';
+const hand = h => h[3] > .5 ? `<rect x="${h[1] - 8}" y="${h[2] - 240}" width="16" height="240" fill="${P.skin}"/><ellipse cx="${h[1]}" cy="${h[2]}" rx="16" ry="13" fill="${P.skin}" stroke="${P.skinD}" stroke-width="1.2"/>` : '';
+const stick = h => h[3] > .5 ? `<rect x="${h[1] - 3}" y="${h[2] + 13}" width="6" height="240" fill="#8a6d4b"/><rect x="${h[1] - 15}" y="${h[2] + 7}" width="30" height="7" rx="2" fill="#6b5236"/>` : '';
+const cross = (x, y) => `<path d="M${x - 7} ${y + 16}h14M${x} ${y + 9}v14" stroke="#b9a77a" stroke-width="3" opacity=".8"/>`;
+
+function lane(S, ln, t, x0, cid) {
+  const g = L(ln.grip, t);
+  let s = `<g transform="translate(${x0} 26)"><rect width="340" height="170" rx="10" fill="${P.table}" stroke="${P.tline}" stroke-width="1.5"/><g clip-path="url(#${cid})">`;
+  (S.marks || []).forEach(m => s += cross(m[0], m[1]));
+  S.items.forEach((it, i) => {
+    const held = ln.grab && ln.grab[0] === i && t >= ln.grab[1];
+    const p = held ? [0, g[1], g[2] + 2] : L(it.keys, t);
+    s += it.k === 'block' ? block(p[1], p[2]) : it.k === 'ball' ? ball(p[1], p[2]) : candy(p[1], p[2]);
+    if (it.star) s += star(p[1], p[2]);
+  });
+  if (S.card) s += card(L(S.card, t));
+  if (S.hand) s += hand(L(S.hand, t));
+  if (S.stick) s += stick(L(S.stick, t));
+  s += box(L(ln.box, t)) + grip(g[1], g[2], g[3]);
+  if (ln.pause && t >= ln.pause[0] && t < ln.pause[1]) s += `<g transform="translate(250 22)"><rect x="-58" y="-14" width="116" height="28" rx="14" fill="#fff" stroke="${P.tline}"/><circle cx="-38" cy="0" r="8" fill="none" stroke="${P.ink}" stroke-width="1.6"/><path d="M-38 -4v4l3 2" stroke="${P.ink}" stroke-width="1.6" fill="none"/><text x="-24" y="5" font-size="13" font-weight="700" fill="${P.ink}">停 30 秒</text></g>`;
+  s += `</g></g>`;
+  const show = t >= S.T - 2;
+  const r = ln.res, col = {ok: [P.okbg, P.ok], bad: [P.badbg, P.bad], q: [P.qbg, P.q]}[r[0]];
+  s += `<g opacity="${show ? 1 : 0}" style="transition:opacity .3s"><rect x="${x0}" y="204" width="${r[1].length * 14 + 28}" height="26" rx="13" fill="${col[0]}"/><text x="${x0 + 14}" y="222" font-size="14" font-weight="700" fill="${col[1]}">${r[1]}</text></g>`;
+  return s;
+}
+
+const SC = {};
+const G0 = [0, 170, -40, 0], G1 = [1.6, 170, -40, 0];
+SC.a2 = {T: 10, items: [{star: 1, keys: [[0, 190, 112]]}, {k: 'ball', keys: [[0, 112, 104]]}, {k: 'block', keys: [[0, 268, 98]]}],
+  off: {grip: [G0, G1, [5.8, 112, 96, 0], [6.4, 112, 104, 0], [6.9, 112, 104, 1], [7.8, 112, 45, 1]], grab: [1, 6.9], box: [[0, 190, 112, 50, 38, 0], [.5, 190, 112, 50, 38, 1], [1.6, 190, 112, 50, 38, 2]], res: ['bad', '✗ 夹了旁边的']},
+  on: {grip: [G0, G1, [5.8, 190, 104, 0], [6.4, 190, 112, 0], [6.9, 190, 112, 1], [7.8, 190, 55, 1]], grab: [0, 6.9], box: [[0, 190, 112, 50, 38, 0], [.5, 190, 112, 50, 38, 1], [3, 190, 112, 50, 38, 0], [3.3, 190, 112, 50, 38, 1], [4.6, 190, 112, 50, 38, 0], [4.8, 190, 112, 50, 38, 1], [6.9, 190, 112, 50, 38, 0]], res: ['ok', '✓ 夹起点选的']},
+  caps: [[0, 1.6, '①', '点选金色糖果（★），系统记下一张带框的参考图。'], [1.6, 6.9, '②', '机械臂伸过去。目标不动，10 cm 外有两个别的东西；开的框偶尔闪掉一眼（63 眼里 12 眼没框）。'], [6.9, 8, '③', '夹起来。'], [8, 10, '→', '关被旁边的东西带走（谁近抓谁）；开夹起了点选的那颗。']]};
+SC.a4 = {T: 10, items: [{star: 1, keys: [[0, 140, 106]]}, {keys: [[0, 240, 106]]}],
+  hand: [[0, 140, -60, 1], [1.8, 140, 100, 1], [4.2, 140, 100, 1], [4.8, 140, -66, 1]],
+  off: {grip: [G0, G1, [5.9, 140, 98, 0], [6.5, 140, 106, 0], [7, 140, 106, 1], [7.9, 140, 48, 1]], grab: [0, 7], box: [[0, 140, 106, 52, 36, 0], [.5, 140, 106, 52, 36, 1], [1.6, 140, 106, 52, 36, 2]], res: ['ok', '✓ 夹起点选的']},
+  on: {grip: [G0, G1, [5.9, 140, 98, 0], [6.5, 140, 106, 0], [7, 140, 106, 1], [7.9, 140, 48, 1]], grab: [0, 7], box: [[0, 140, 106, 52, 36, 0], [.5, 140, 106, 52, 36, 1], [1.9, 140, 106, 52, 36, 0], [4.5, 140, 106, 52, 36, 1], [7, 140, 106, 52, 36, 0]], res: ['ok', '✓ 夹起点选的']},
+  caps: [[0, 1.6, '①', '点选这颗糖，旁边有同款。'], [1.6, 1.9, '②', '机械臂一动，手伸过来盖住目标。'], [1.9, 4.5, '③', '盖着约 2 秒：开的那把这 9 眼不给框，没跑到手上，也没跳到旁边，主策略沿用旧框。'], [4.5, 7, '④', '手拿开，第 1 眼就在原位认回（差 4 像素）。'], [7, 8, '⑤', '夹起来。'], [8, 10, '→', '关、开都抓对：临时盖住没有把主策略带偏。']]};
+SC.a5 = {T: 10, items: [{star: 1, keys: [[0, 156, 106]]}, {keys: [[0, 184, 106]]}],
+  off: {grip: [G0, G1, [6.2, 170, 98, 0], [6.6, 170, 106, 0], [7, 170, 106, 1], [7.9, 170, 46, 1]], grab: [1, 7], box: [[0, 156, 106, 30, 26, 0], [.5, 156, 106, 30, 26, 1], [1.6, 156, 106, 30, 26, 2]], res: ['bad', '✗ 抓错']},
+  on: {grip: [G0, G1, [6.2, 170, 98, 0], [6.6, 170, 106, 0], [7, 170, 106, 1], [7.9, 170, 46, 1]], grab: [1, 7], box: [[0, 156, 106, 30, 26, 0], [.5, 156, 106, 30, 26, 1], [7, 156, 106, 30, 26, 0]], res: ['bad', '✗ 抓错（框一直对）']},
+  caps: [[0, 1.6, '①', '点选这颗，手在它旁边贴着放下同款。'], [1.6, 6.2, '②', '机械臂起动（这次不停）。开的框 49 眼一直在原来那颗上，最多偏 9 像素。'], [6.2, 8, '③', '夹爪落在两颗中间。'], [8, 10, '→', '关、开都抓错；开的框没漂，错在主策略夹不准贴在一起的。']]};
+SC.a7 = {T: 10, items: [{star: 1, keys: [[0, 140, 106], [2.3, 140, 106], [3.4, 100, -70]]}, {keys: [[0, 240, 106]]}],
+  hand: [[0, 140, -60, 1], [1.9, 140, 100, 1], [2.3, 140, 100, 1], [3.4, 100, -66, 1]],
+  off: {grip: [G0, G1, [5.2, 140, 96, 0], [5.9, 240, 98, 0], [6.4, 240, 106, 0], [6.9, 240, 106, 1], [7.8, 240, 46, 1]], grab: [1, 6.9], box: [[0, 140, 106, 52, 36, 0], [.5, 140, 106, 52, 36, 1], [1.6, 140, 106, 52, 36, 2]], res: ['ok', '✓ 夹起同款']},
+  on: {grip: [G0, G1, [5.2, 140, 96, 0], [5.9, 240, 98, 0], [6.4, 240, 106, 0], [6.9, 240, 106, 1], [7.8, 240, 46, 1]], grab: [1, 6.9], box: [[0, 140, 106, 52, 36, 0], [.5, 140, 106, 52, 36, 1], [2.2, 140, 106, 52, 36, 0]], res: ['ok', '✓ 夹起同款']},
+  caps: [[0, 1.6, '①', '点选这颗，桌上还有好几颗同款。'], [1.6, 2.4, '②', '机械臂一动，人把原件整个拿出画面。'], [2.4, 5, '③', '原件一拿走，开的那把就一直不给框（32 眼），没有跳到同款上。'], [5, 8, '④', '这时开和关一样，主策略按开始那张图自己去抓。'], [8, 10, '→', '关、开都拿到同款：原件没了时，开跟踪没有丢掉这个本事。']]};
+SC.b1 = {T: 10, marks: [[110, 118], [78, 48]], items: [{star: 1, keys: [[0, 110, 118], [2.6, 110, 118], [4.4, 78, 48]]}],
+  stick: [[0, 110, 300, 1], [2.3, 110, 118, 1], [2.6, 110, 118, 1], [4.4, 78, 48, 1], [4.9, 78, 300, 1]],
+  off: {grip: [G0, G1, [5.9, 110, 110, 0], [6.5, 110, 118, 0], [6.9, 110, 118, 1], [7.8, 110, 50, 1]], box: [[0, 110, 118, 50, 36, 0], [.5, 110, 118, 50, 36, 1], [1.6, 110, 118, 50, 36, 2]], res: ['bad', '✗ 老位置抓空']},
+  on: {grip: [G0, G1, [5.9, 78, 40, 0], [6.5, 78, 48, 0], [6.9, 78, 48, 1], [7.8, 78, -2, 1]], grab: [0, 6.9], box: [[0, 110, 118, 50, 36, 0], [.5, 110, 118, 50, 36, 1], [2.6, 110, 118, 50, 36, 1], [4.4, 78, 48, 50, 36, 1], [6.9, 78, 48, 50, 36, 0]], res: ['ok', '✓ 夹起点选的']},
+  caps: [[0, 1.6, '①', '点选，目标在起点十字上。'], [1.6, 2.6, '②', '机械臂走到半路。'], [2.6, 4.6, '③', '用推杆约 2 秒推到 15 cm 外：开的框跟着糖走，关的参考图还停在老位置。'], [4.6, 8, '④', '去夹。'], [8, 10, '→', '关去老位置抓空，最后被取消；开夹起了点选的那颗。']]};
+SC.b3 = {T: 10, marks: [[100, 112], [212, 112]], items: [{star: 1, keys: [[0, 100, 112], [2.2, 100, 112], [3.3, 212, 112]]}],
+  card: [[0, 100, -80, 1], [1.9, 100, 112, 1], [2.2, 100, 112, 1], [3.3, 212, 112, 1], [3.7, 212, -70, 1]],
+  off: {grip: [G0, G1, [5.9, 102, 104, 0], [6.5, 102, 112, 0], [6.9, 102, 112, 1], [7.8, 102, 50, 1]], box: [[0, 100, 112, 50, 36, 0], [.5, 100, 112, 50, 36, 1], [1.6, 100, 112, 50, 36, 2]], res: ['bad', '✗ 抓错']},
+  on: {grip: [G0, G1, [5.9, 104, 104, 0], [6.5, 104, 112, 0], [6.9, 104, 112, 1], [7.8, 104, 50, 1]], box: [[0, 100, 112, 50, 36, 0], [.5, 100, 112, 50, 36, 1], [1.95, 100, 112, 50, 36, 0], [3.9, 104, 114, 32, 12, 4], [6.9, 104, 114, 32, 12, 0]], res: ['bad', '✗ 抓错']},
+  caps: [[0, 1.6, '①', '点选，起点和终点相距 15 cm。'], [1.6, 3.7, '②', '机械臂一动，卡片盖住目标，在卡片下推到终点，再拿开。'], [3.7, 6.9, '③', '露出来以后，开的框停在起点附近、压成扁的一条（黄框），没找到终点的糖。'], [6.9, 8, '④', '两把都去起点附近夹。'], [8, 10, '→', '两把都没夹到点选的那颗：盖着挪走是现在的上限。']]};
+
+function sceneSVG(S, t, id) {
+  return `<svg viewBox="0 0 760 236" role="img" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif"><defs><clipPath id="${id}"><rect width="340" height="170" rx="10"/></clipPath></defs><text x="24" y="16" font-size="13" font-weight="700" fill="${P.mut}">关 · 参考图一直是开始那一张</text><text x="396" y="16" font-size="13" font-weight="700" fill="${P.ok}">开 · 跟踪不停地重画框</text>${lane(S, S.off, t, 24, id)}${lane(S, S.on, t, 396, id)}</svg>`;
+}
+
+// A1：1 秒里走几步（放慢 5 倍）
+function a1SVG(t) {
+  const sim = Math.min(t / 5, 1), x0 = 150, W = 560;
+  const row = (y, dt, col, lab, sub) => {
+    let s = `<text x="24" y="${y + 6}" font-size="14" font-weight="700" fill="${P.ink}">${lab}</text><text x="24" y="${y + 24}" font-size="12" fill="${P.mut}">${sub}</text>`;
+    for (let k = 0; k * dt < 1 - 1e-9; k++) { const a = k * dt; if (a > sim) break; const w = Math.min(dt, sim - a, 1 - a); s += `<rect x="${x0 + a * W + 1}" y="${y - 12}" width="${Math.max(w * W - 2, 0)}" height="30" rx="4" fill="${col}" fill-opacity="${w >= Math.min(dt, 1 - a) - 1e-6 ? .85 : .4}"/>`; }
+    const n = Math.min(Math.ceil(sim / dt - 1e-9), Math.ceil(1 / dt - 1e-9));
+    s += `<text x="${x0 + W + 12}" y="${y + 9}" font-size="15" font-weight="800" fill="${col}">${n} 步</text>`;
+    return s;
+  };
+  let s = `<svg viewBox="0 0 760 170" role="img" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">`;
+  for (let i = 0; i <= 4; i++) { const x = x0 + i * W / 4; s += `<line x1="${x}" x2="${x}" y1="22" y2="132" stroke="#dce0d6"/><text x="${x}" y="16" text-anchor="middle" font-size="12" fill="${P.mut}">${i === 0 ? '0' : i === 4 ? '1 秒' : (i * .25).toFixed(2)}</text>`; }
+  s += row(50, .05, P.ok, '关', '每步 50 ms') + row(104, .063, P.warn, '开', '跟踪那段每步约 63 ms');
+  s += `<line x1="${x0 + sim * W}" x2="${x0 + sim * W}" y1="22" y2="132" stroke="${P.ink}" stroke-width="1.5"/>`;
+  s += `<text x="24" y="160" font-size="12.5" fill="${P.mut}">机器人每秒本该走 20 步。跟踪跑着时只走约 16 步。动画放慢 5 倍。</text></svg>`;
+  return s;
+}
+
+const stages = [...document.querySelectorAll('.stage[data-scene]')];
+const st = stages.map((el, i) => {
+  const key = el.dataset.scene, S = SC[key];
+  el.innerHTML = `<div class="pic"></div>${S ? '<div class="cap"></div>' : ''}<div class="bar"><i></i></div><div class="ctl"><button type="button">暂停</button><span>${S ? '示意动画，按这一把的记录画，循环播放' : '循环播放'}</span></div>`;
+  const o = {el, key, S, T: S ? S.T : 6.5, t: 0, run: false, paused: false, pic: el.querySelector('.pic'), cap: el.querySelector('.cap'), bar: el.querySelector('.bar i'), id: 'cp-' + key, lastCap: ''};
+  el.querySelector('button').onclick = e => { o.paused = !o.paused; e.target.textContent = o.paused ? '播放' : '暂停'; };
+  return o;
+});
+function draw(o) {
+  o.pic.innerHTML = o.S ? sceneSVG(o.S, o.t, o.id) : a1SVG(o.t);
+  o.bar.style.width = (100 * o.t / o.T) + '%';
+  if (o.S) { const c = o.S.caps.find(c => o.t >= c[0] && o.t < c[1]) || o.S.caps[o.S.caps.length - 1]; const h = `<span class="k">${c[2]}</span>${c[3]}`; if (h !== o.lastCap) { o.cap.innerHTML = h; o.lastCap = h; } }
+}
+st.forEach(draw);
+const io = new IntersectionObserver(es => es.forEach(e => { const o = st.find(s => s.el === e.target); o.run = e.isIntersecting; }), {threshold: .25});
+st.forEach(o => io.observe(o.el));
+let last = performance.now();
+// 按真实经过的时间推进（后台标签页里计时器变慢也不会变成慢动作）
+setInterval(() => {
+  const now = performance.now(), dt = (now - last) / 1000; last = now;
+  st.forEach(o => { if (o.run && !o.paused) { o.t = (o.t + dt) % o.T; draw(o); } });
+}, 33);
+window.__seek = (k, t) => { const o = st.find(s => s.key === k); o.t = t; o.paused = true; draw(o); };
+// 计分板：进入视野时逐个弹出
+const tab = document.getElementById('scoretab');
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tab.classList.add('play'); }), {threshold: .3}).observe(tab);
+})();
+
+</script>
+</body></html>
